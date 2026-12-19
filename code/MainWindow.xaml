@@ -77,12 +77,14 @@
                             <TextBox Name="HeightInput" Text="210" PreviewTextInput="NumberValidationTextBox" TextChanged="SizesChanged"/>
                             <Label>Raster in millimeter:</Label>
                             <TextBox Name="RasterSizeInput" Text="5" PreviewTextInput="NumberValidationTextBox" TextChanged="SizesChanged"/>
-                            <Label>Wrap text:</Label>
-                            <CheckBox Content="wrap text at end of line" Name="WrapTextInput" IsChecked="True" Unchecked="WrapTextInput_Checked" Checked="WrapTextInput_Checked" />
+                            <StackPanel Name="WrapTextOptions">
+                                <Label>Wrap text:</Label>
+                                <CheckBox Content="wrap text at end of line" Name="WrapTextInput" IsChecked="True" Unchecked="WrapTextInput_Checked" Checked="WrapTextInput_Checked" />
+                            </StackPanel>
                         </StackPanel>
                     </GroupBox>
 
-                    <GroupBox Grid.Row="0" Grid.Column="1">
+                    <GroupBox Grid.Row="0" Grid.Column="1" Name="FontBox">
                         <GroupBox.Header>
                             <Label FontSize="18" FontWeight="Bold">Font</Label>
                         </GroupBox.Header>
@@ -101,8 +103,9 @@
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="5">
                             <RadioButton Name="SourceTextRadio" GroupName="PlotSource" Content="Text" IsChecked="True" Margin="0,0,20,0" Checked="Source_Checked"/>
-                            <RadioButton Name="SourceSvgRadio" GroupName="PlotSource" Content="SVG file" IsEnabled="False" Checked="Source_Checked"/>
+                            <RadioButton Name="SourceSvgRadio" GroupName="PlotSource" Content="SVG file" Checked="Source_Checked"/>
                         </StackPanel>
+                        <StackPanel Name="SvgOptions" Visibility="Collapsed">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition></ColumnDefinition>
@@ -113,6 +116,7 @@
                             <Button Grid.Column="1" Content="All colors" Name="ButtonSvgAllColors" Margin="5" IsEnabled="False" Click="ButtonSvgAllColors_Click"/>
                             <Button Grid.Column="2" Content="No colors" Name="ButtonSvgNoColors" Margin="5" IsEnabled="False" Click="ButtonSvgNoColors_Click"/>
                         </Grid>
+                        <Button Content="Convert image to SVG..." Name="ButtonImageToSvg" Margin="5" Click="ButtonImageToSvg_Click"/>
                         <TextBlock Name="SvgFileNameText" Margin="5" TextTrimming="CharacterEllipsis" Text="no SVG file loaded"/>
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -139,6 +143,7 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                        </StackPanel>
                     </StackPanel>
                 </GroupBox>
                 <GroupBox Name="Editor">

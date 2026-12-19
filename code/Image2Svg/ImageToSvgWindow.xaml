@@ -1,0 +1,85 @@
+<Window x:Class="GCodePlotter.Image2Svg.ImageToSvgWindow"
+		xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		Title="Convert image to SVG" Height="700" Width="1100" WindowStartupLocation="CenterOwner">
+	<Grid>
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="300"/>
+			<ColumnDefinition/>
+		</Grid.ColumnDefinitions>
+		<Grid.RowDefinitions>
+			<RowDefinition/>
+			<RowDefinition Height="Auto"/>
+		</Grid.RowDefinitions>
+
+		<ScrollViewer Grid.Column="0" Grid.Row="0" VerticalScrollBarVisibility="Auto">
+			<StackPanel Margin="10">
+				<Button Content="Open image (jpg/png)..." Name="ButtonOpenImage" Padding="5" Click="ButtonOpenImage_Click"/>
+				<TextBlock Name="ImageFileNameText" Margin="0,5" TextTrimming="CharacterEllipsis" Text="no image loaded"/>
+
+				<TextBlock Margin="0,10,0,2" FontWeight="Bold" Text="Style"/>
+				<ComboBox Name="StyleCombo" SelectedIndex="5" SelectionChanged="Setting_Changed">
+					<ComboBoxItem Content="Hatching"/>
+					<ComboBoxItem Content="Squiggle lines"/>
+					<ComboBoxItem Content="Spiral"/>
+					<ComboBoxItem Content="Contour lines"/>
+					<ComboBoxItem Content="Flow lines"/>
+					<ComboBoxItem Content="Sketch"/>
+				</ComboBox>
+
+				<TextBlock Margin="0,12,0,0"><Run Text="Size (width in mm): "/><Run Text="{Binding Value, ElementName=WidthSlider, StringFormat=0, Mode=OneWay}"/></TextBlock>
+				<Slider Name="WidthSlider" Minimum="20" Maximum="300" Value="150" SmallChange="1" LargeChange="10" ValueChanged="Setting_Changed"/>
+
+				<TextBlock Margin="0,12,0,0" Text="Lightness" ToolTip="Brighter images get fewer lines"/>
+				<DockPanel>
+					<TextBlock DockPanel.Dock="Left" Text="dark" Width="40" Foreground="Gray"/>
+					<TextBlock DockPanel.Dock="Right" Text="light" Width="40" TextAlignment="Right" Foreground="Gray"/>
+					<Slider Name="LightnessSlider" Minimum="-0.5" Maximum="0.5" Value="0" SmallChange="0.01" LargeChange="0.05" ValueChanged="Setting_Changed"/>
+				</DockPanel>
+
+				<TextBlock Margin="0,12,0,0" Text="Contrast"/>
+				<DockPanel>
+					<TextBlock DockPanel.Dock="Left" Text="soft" Width="40" Foreground="Gray"/>
+					<TextBlock DockPanel.Dock="Right" Text="hard" Width="40" TextAlignment="Right" Foreground="Gray"/>
+					<Slider Name="ContrastSlider" Minimum="0" Maximum="1" Value="0.4" SmallChange="0.01" LargeChange="0.05" ValueChanged="Setting_Changed"/>
+				</DockPanel>
+
+				<TextBlock Margin="0,12,0,0" Text="Detail" ToolTip="Few, long, simplified lines ... many fine lines with all details"/>
+				<DockPanel>
+					<TextBlock DockPanel.Dock="Left" Text="rough" Width="40" Foreground="Gray"/>
+					<TextBlock DockPanel.Dock="Right" Text="fine" Width="40" TextAlignment="Right" Foreground="Gray"/>
+					<Slider Name="DetailSlider" Minimum="0" Maximum="1" Value="0.5" SmallChange="0.01" LargeChange="0.05" ValueChanged="Setting_Changed"/>
+				</DockPanel>
+
+				<TextBlock Margin="0,12,0,0" Text="Shading" ToolTip="How much dark areas are filled (also affects plot time)"/>
+				<DockPanel>
+					<TextBlock DockPanel.Dock="Left" Text="none" Width="40" Foreground="Gray"/>
+					<TextBlock DockPanel.Dock="Right" Text="strong" Width="40" TextAlignment="Right" Foreground="Gray"/>
+					<Slider Name="ShadingSlider" Minimum="0" Maximum="1" Value="0.4" SmallChange="0.01" LargeChange="0.05" ValueChanged="Setting_Changed"/>
+				</DockPanel>
+
+				<TextBlock Margin="0,12,0,0"><Run Text="Pen width (mm): "/><Run Text="{Binding Value, ElementName=PenWidthSlider, StringFormat=0.00, Mode=OneWay}"/></TextBlock>
+				<Slider Name="PenWidthSlider" Minimum="0.1" Maximum="1.5" Value="0.3" SmallChange="0.05" LargeChange="0.1" ValueChanged="Setting_Changed"/>
+
+				<CheckBox Name="InvertCheck" Content="Invert" Margin="0,12,0,0" Click="Setting_Changed"/>
+				<CheckBox Name="ShowOriginalCheck" Content="Show original image in preview" Margin="0,8,0,0" Click="ShowOriginalCheck_Click"/>
+                <Button Content="Reset settings" Name="ButtonReset" Margin="0,15,0,0" Padding="5" Click="ButtonReset_Click"/>
+			</StackPanel>
+		</ScrollViewer>
+
+		<Border Grid.Column="1" Grid.Row="0" Background="LightGray" Margin="0,10,10,0">
+			<Viewbox Margin="10" Stretch="Uniform">
+				<Canvas Name="PreviewCanvas" Width="150" Height="100" Background="White">
+					<Image Name="OriginalImage" Stretch="Fill" Opacity="0.35" Visibility="Collapsed"/>
+					<Path Name="PreviewPath" Stroke="Black" StrokeThickness="0.3" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+				</Canvas>
+			</Viewbox>
+		</Border>
+
+		<DockPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="10">
+			<Button Content="Close" DockPanel.Dock="Right" Width="90" Margin="5,0,0,0" IsCancel="True"/>
+			<Button Content="Save SVG..." Name="ButtonSave" DockPanel.Dock="Right" Width="110" IsEnabled="False" Click="ButtonSave_Click"/>
+			<TextBlock Name="StatusText" VerticalAlignment="Center" Text="Open an image to start."/>
+		</DockPanel>
+	</Grid>
+</Window>

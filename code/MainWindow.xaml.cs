@@ -149,11 +149,23 @@ namespace GCodeFontPainter
 
         #region SVG
 
+        private void UpdateSourceVisibility()
+        {
+            if (this.SvgOptions == null || this.Editor == null || this.FontBox == null || this.WrapTextOptions == null) return;
+            var svg = this.SourceSvgRadio.IsChecked == true;
+            var textVisibility = svg ? Visibility.Collapsed : Visibility.Visible;
+            this.SvgOptions.Visibility = svg ? Visibility.Visible : Visibility.Collapsed;
+            this.Editor.Visibility = textVisibility;
+            this.FontBox.Visibility = textVisibility;
+            this.WrapTextOptions.Visibility = textVisibility;
+        }
+
         /// <summary>
         /// Switch between plotting the text and the SVG file
         /// </summary>
         private async void Source_Checked(object sender, RoutedEventArgs e)
         {
+            this.UpdateSourceVisibility();
             if (!loaded) return;
             this.plotJobFromControlValues.Source = this.SourceSvgRadio.IsChecked == true ? PlotSource.Svg : PlotSource.Text;
             await this.MyPreviewRenderer.ClearLiveView();
@@ -168,21 +180,31 @@ namespace GCodeFontPainter
                 Title = "Load SVG file",
             };
             if (dialog.ShowDialog(this) != true) return;
+            await this.LoadSvgFile(dialog.FileName);
+        }
 
+        private async void ButtonImageToSvg_Click(object sender, RoutedEventArgs e)
+        {
+            var window = new GCodePlotter.Image2Svg.ImageToSvgWindow { Owner = this };
+            if (window.ShowDialog() == true && window.SavedFilePath != null) await this.LoadSvgFile(window.SavedFilePath);
+        }
+
+        private async Task LoadSvgFile(string fileName)
+        {
             SvgDrawing drawing;
             try
             {
-                drawing = SvgReader.ReadFile(dialog.FileName);
+                drawing = SvgReader.ReadFile(fileName);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Unable to read SVG file '{dialog.FileName}': {ex.Message}");
+                MessageBox.Show($"Unable to read SVG file '{fileName}': {ex.Message}");
                 return;
             }
 
             if (drawing.Shapes.Count == 0)
             {
-                MessageBox.Show($"The SVG file '{dialog.FileName}' contains no plottable paths.");
+                MessageBox.Show($"The SVG file '{fileName}' contains no plottable paths.");
                 return;
             }
 
@@ -191,8 +213,8 @@ namespace GCodeFontPainter
             foreach (var color in drawing.Colors) this.svgColorItems.Add(new SvgColorItem(color.ColorHex, color.ShapeCount));
             this.plotJobFromControlValues.SvgColors = this.GetSelectedSvgColors();
 
-            this.SvgFileNameText.Text = Path.GetFileName(dialog.FileName);
-            this.SvgFileNameText.ToolTip = dialog.FileName;
+            this.SvgFileNameText.Text = Path.GetFileName(fileName);
+            this.SvgFileNameText.ToolTip = fileName;
             this.SvgColorsLabel.Visibility = Visibility.Visible;
             this.ButtonSvgAllColors.IsEnabled = true;
             this.ButtonSvgNoColors.IsEnabled = true;
