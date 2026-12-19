@@ -7,10 +7,17 @@
 // All rights reserved
 // Licensed under MIT License
 
+using GCodePlotter.Controls;
 using GCodePlotter.Plotter;
 using GCodePlotter.Plotting;
+using GCodePlotter.Svg2Path;
+using Microsoft.Win32;
 using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.IO;
+using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
@@ -31,6 +38,7 @@ namespace GCodeFontPainter
         private ScreenPlotter plotterScreenLivePlot;    // virtual live progress view plotter
         private PlotJobRunner actualRobRunner;          // the actual plot job runner
         private PlotJob plotJobFromControlValues;       // values for a plot job taken from the control inputs
+        private readonly ObservableCollection<SvgColorItem> svgColorItems = new ObservableCollection<SvgColorItem>();
 
         private bool loaded = false;
 
@@ -38,6 +46,7 @@ namespace GCodeFontPainter
         {
             InitializeComponent();
             this.plotJobFromControlValues = new PlotJob();
+            this.SvgColorList.ItemsSource = this.svgColorItems;
             this.Loaded += MainWindow_Loaded;
         }
 
@@ -48,7 +57,7 @@ namespace GCodeFontPainter
             this.Closing += MainWindow_Closing;
 
             this.plotterScreenLivePlot = new ScreenPlotter(this.MyPreviewRenderer.LiveCanvas, Brushes.Red, strokeThickness: 2, "Live plotter");
-            this.plotterScreenPreview = new ScreenPlotter(this.MyPreviewRenderer.PreviewCanvas, Brushes.Gray, strokeThickness: 1, "Preview plotter");
+            this.plotterScreenPreview = new ScreenPlotter(this.MyPreviewRenderer.PreviewCanvas, Brushes.Gray, strokeThickness: 1, "Preview plotter") { UsePathColors = true };
 
             this.loaded = true;
             this.FastPreviewCheckbox.IsChecked = Debugger.IsAttached;
@@ -88,7 +97,7 @@ namespace GCodeFontPainter
         {
             if (!loaded) return;
             if (int.TryParse(this.WidthInput.Text, out int width)) this.plotJobFromControlValues.LineWidthMillimeters = this.MyPreviewRenderer.WidthMillimeter = Math.Min(500, Math.Max(5, width));
-            if (int.TryParse(this.HeightInput.Text, out int height)) this.MyPreviewRenderer.HeightMillimeter = Math.Min(1000, Math.Max(5, height));
+            if (int.TryParse(this.HeightInput.Text, out int height)) this.plotJobFromControlValues.AreaHeightMillimeters = this.MyPreviewRenderer.HeightMillimeter = Math.Min(1000, Math.Max(5, height));
             if (int.TryParse(this.RasterSizeInput.Text, out int raster)) this.MyPreviewRenderer.RasterMillimeter = Math.Min(50, Math.Max(1, raster));
             this.plotterScreenLivePlot.ZoomFactor = this.MyPreviewRenderer.ZoomFactor;
             this.plotterScreenPreview.ZoomFactor = this.MyPreviewRenderer.ZoomFactor;
@@ -136,6 +145,111 @@ namespace GCodeFontPainter
                 await this.DrawPreview();
             }
         }
+
+        #region SVG
+
+        /// <summary>
+        /// Switch between plotting the text and the SVG file
+        /// </summary>
+        private async void Source_Checked(object sender, RoutedEventArgs e)
+        {
+            if (!loaded) return;
+            this.plotJobFromControlValues.Source = this.SourceSvgRadio.IsChecked == true ? PlotSource.Svg : PlotSource.Text;
+            await this.MyPreviewRenderer.ClearLiveView();
+            await this.DrawPreview();
+        }
+
+        private async void ButtonLoadSvg_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new OpenFileDialog
+            {
+                Filter = "SVG files (*.svg)|*.svg|All files (*.*)|*.*",
+                Title = "Load SVG file",
+            };
+            if (dialog.ShowDialog(this) != true) return;
+
+            SvgDrawing drawing;
+            try
+            {
+                drawing = SvgReader.ReadFile(dialog.FileName);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Unable to read SVG file '{dialog.FileName}': {ex.Message}");
+                return;
+            }
+
+            if (drawing.Shapes.Count == 0)
+            {
+                MessageBox.Show($"The SVG file '{dialog.FileName}' contains no plottable paths.");
+                return;
+            }
+
+            this.plotJobFromControlValues.SvgDrawing = drawing;
+            this.svgColorItems.Clear();
+            foreach (var color in drawing.Colors) this.svgColorItems.Add(new SvgColorItem(color.ColorHex, color.ShapeCount));
+            this.plotJobFromControlValues.SvgColors = this.GetSelectedSvgColors();
+
+            this.SvgFileNameText.Text = Path.GetFileName(dialog.FileName);
+            this.SvgFileNameText.ToolTip = dialog.FileName;
+            this.SvgColorsLabel.Visibility = Visibility.Visible;
+            this.ButtonSvgAllColors.IsEnabled = true;
+            this.ButtonSvgNoColors.IsEnabled = true;
+            this.ButtonSvgRotateLeft.IsEnabled = true;
+            this.ButtonSvgRotateRight.IsEnabled = true;
+            this.SourceSvgRadio.IsEnabled = true;
+
+            if (this.SourceSvgRadio.IsChecked == true)
+            {
+                await this.MyPreviewRenderer.ClearLiveView();
+                await this.DrawPreview();
+            }
+            else
+            {
+                this.SourceSvgRadio.IsChecked = true; // triggers redraw
+            }
+        }
+
+        private async void SvgColorCheckBox_Click(object sender, RoutedEventArgs e) => await this.SvgColorSelectionChanged();
+
+        private async void ButtonSvgAllColors_Click(object sender, RoutedEventArgs e)
+        {
+            foreach (var item in this.svgColorItems) item.IsSelected = true;
+            await this.SvgColorSelectionChanged();
+        }
+
+        private async void ButtonSvgNoColors_Click(object sender, RoutedEventArgs e)
+        {
+            foreach (var item in this.svgColorItems) item.IsSelected = false;
+            await this.SvgColorSelectionChanged();
+        }
+
+        private async void ButtonSvgRotateLeft_Click(object sender, RoutedEventArgs e) => await this.RotateSvg(-90);
+
+        private async void ButtonSvgRotateRight_Click(object sender, RoutedEventArgs e) => await this.RotateSvg(90);
+
+        private async Task RotateSvg(int degrees)
+        {
+            var rotation = SvgDrawing.NormalizeRotation(this.plotJobFromControlValues.SvgRotationDegrees + degrees);
+            this.plotJobFromControlValues.SvgRotationDegrees = rotation;
+            this.SvgRotationText.Text = $"{rotation}°";
+            if (this.plotJobFromControlValues.Source != PlotSource.Svg) return;
+            await this.MyPreviewRenderer.ClearLiveView();
+            await this.DrawPreview();
+        }
+
+        private async Task SvgColorSelectionChanged()
+        {
+            this.plotJobFromControlValues.SvgColors = this.GetSelectedSvgColors();
+            if (this.plotJobFromControlValues.Source != PlotSource.Svg) return;
+            await this.MyPreviewRenderer.ClearLiveView();
+            await this.DrawPreview();
+        }
+
+        private HashSet<string> GetSelectedSvgColors() =>
+            new HashSet<string>(this.svgColorItems.Where(i => i.IsSelected).Select(i => i.ColorHex));
+
+        #endregion
 
         #region Action buttons
 
@@ -240,6 +354,7 @@ namespace GCodeFontPainter
         private void SetRunStatus(bool running)
         {
             this.Editor.IsEnabled = !running;
+            this.SourceBox.IsEnabled = !running;
             this.ButtonSimulate.IsEnabled = !running;
             this.ButtonPlot.IsEnabled = this.plotterRealHardware != null && running == false;
             this.ButtonCancel.IsEnabled = running;

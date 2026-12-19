@@ -12,5 +12,10 @@ namespace GCodePlotter.Text2Path
     public class PlotPath
     {
         public PlotPoint[] Points { get; set; }
+
+        /// <summary>
+        /// Optional original color of the path ("#RRGGBB"), e.g. from a SVG file. Used for the screen preview.
+        /// </summary>
+        public string ColorHex { get; set; }
     }
 }

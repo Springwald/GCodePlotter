@@ -7,15 +7,48 @@
 // All rights reserved
 // Licensed under MIT License
 
+using GCodePlotter.Svg2Path;
 using GCodePlotter.Text2Path;
+using System.Collections.Generic;
 
 namespace GCodePlotter.Plotting
 {
+    public enum PlotSource
+    {
+        Text,
+        Svg
+    }
+
     /// <summary>
     /// A complete job to plot 
     /// </summary>
     public class PlotJob
     {
+        /// <summary>
+        /// Plot the text or the SVG drawing?
+        /// </summary>
+        public PlotSource Source { get; set; } = PlotSource.Text;
+
+        /// <summary>
+        /// The SVG drawing to plot when <see cref="Source"/> is <see cref="PlotSource.Svg"/>
+        /// </summary>
+        public SvgDrawing SvgDrawing { get; set; }
+
+        /// <summary>
+        /// The colors ("#RRGGBB") of the SVG drawing to plot
+        /// </summary>
+        public HashSet<string> SvgColors { get; set; } = new HashSet<string>();
+
+        /// <summary>
+        /// Clockwise rotation of the SVG drawing in degrees (0, 90, 180, 270), applied before fitting into the drawing area
+        /// </summary>
+        public int SvgRotationDegrees { get; set; }
+
+        /// <summary>
+        /// Height of the drawing area. The SVG drawing is fitted into width (<see cref="LineWidthMillimeters"/>) x height.
+        /// </summary>
+        public double AreaHeightMillimeters { get; set; } = 210;
+
         /// <summary>
         /// The top, left starting point when plotting physical
         /// </summary>
@@ -27,7 +60,7 @@ namespace GCodePlotter.Plotting
         public string Text { get; set; } = string.Empty;
 
         /// <summary>
-        /// maximum length of a line
+        /// maximum length of a line (= width of the drawing area)
         /// </summary>
         public double LineWidthMillimeters { get; set; } = 140;
 

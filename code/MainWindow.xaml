@@ -90,6 +90,53 @@
                         </StackPanel>
                     </GroupBox>
                 </Grid>
+                <GroupBox Name="SourceBox">
+                    <GroupBox.Header>
+                        <Label FontSize="18" FontWeight="Bold">Content to plot</Label>
+                    </GroupBox.Header>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="5">
+                            <RadioButton Name="SourceTextRadio" GroupName="PlotSource" Content="Text" IsChecked="True" Margin="0,0,20,0" Checked="Source_Checked"/>
+                            <RadioButton Name="SourceSvgRadio" GroupName="PlotSource" Content="SVG file" IsEnabled="False" Checked="Source_Checked"/>
+                        </StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition></ColumnDefinition>
+                                <ColumnDefinition></ColumnDefinition>
+                                <ColumnDefinition></ColumnDefinition>
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Content="Load SVG file..." Name="ButtonLoadSvg" Margin="5" Click="ButtonLoadSvg_Click"/>
+                            <Button Grid.Column="1" Content="All colors" Name="ButtonSvgAllColors" Margin="5" IsEnabled="False" Click="ButtonSvgAllColors_Click"/>
+                            <Button Grid.Column="2" Content="No colors" Name="ButtonSvgNoColors" Margin="5" IsEnabled="False" Click="ButtonSvgNoColors_Click"/>
+                        </Grid>
+                        <TextBlock Name="SvgFileNameText" Margin="5" TextTrimming="CharacterEllipsis" Text="no SVG file loaded"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"></ColumnDefinition>
+                                <ColumnDefinition></ColumnDefinition>
+                                <ColumnDefinition Width="Auto"></ColumnDefinition>
+                                <ColumnDefinition></ColumnDefinition>
+                            </Grid.ColumnDefinitions>
+                            <Label Grid.Column="0" VerticalAlignment="Center">Rotation:</Label>
+                            <Button Grid.Column="1" Content="⟲ 90°" Name="ButtonSvgRotateLeft" Margin="5" IsEnabled="False" ToolTip="Rotate counterclockwise" Click="ButtonSvgRotateLeft_Click"/>
+                            <TextBlock Grid.Column="2" Name="SvgRotationText" Text="0°" MinWidth="30" TextAlignment="Center" VerticalAlignment="Center"/>
+                            <Button Grid.Column="3" Content="⟳ 90°" Name="ButtonSvgRotateRight" Margin="5" IsEnabled="False" ToolTip="Rotate clockwise" Click="ButtonSvgRotateRight_Click"/>
+                        </Grid>
+                        <Label Name="SvgColorsLabel" Visibility="Collapsed">Colors to plot (fitted to the drawing area):</Label>
+                        <ItemsControl Name="SvgColorList" Margin="5,0,5,5">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding IsSelected}" Click="SvgColorCheckBox_Click" Margin="0,2" VerticalContentAlignment="Center">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Rectangle Width="24" Height="14" Fill="{Binding Brush}" Stroke="Gray" StrokeThickness="1" Margin="0,0,6,0"/>
+                                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </GroupBox>
                 <GroupBox Name="Editor">
                     <GroupBox.Header>
                         <Label FontSize="18" FontWeight="Bold">Text to plot</Label>

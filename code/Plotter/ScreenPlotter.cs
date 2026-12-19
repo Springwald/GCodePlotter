@@ -9,6 +9,8 @@
 
 using GCodePlotter.Plotting;
 using GCodePlotter.Text2Path;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Controls;
@@ -40,6 +42,13 @@ namespace GCodePlotter.Plotter
         /// </summary>
         public int DelayMsPerPath { get; set; }
 
+        /// <summary>
+        /// Paint paths with their own color (if they have one) instead of the plotter brush
+        /// </summary>
+        public bool UsePathColors { get; set; }
+
+        private readonly Dictionary<string, Brush> pathBrushes = new Dictionary<string, Brush>();
+
         public ScreenPlotter(Canvas canvas, Brush paintBrush, double strokeThickness, string name)
         {
             this.canvas = canvas;
@@ -68,12 +77,13 @@ namespace GCodePlotter.Plotter
                 );
 
             var zoom = this.ZoomFactor;
+            var brush = this.GetBrush(path);
             for (int i = 0; i < points.Length - 1; i++)
             {
                 canvas.Children.Add(
                 new Line()
                 {
-                    Stroke = this.paintBrush,
+                    Stroke = brush,
                     StrokeThickness = strokeThickness,
                     X1 = (points[i].X + x) * zoom,
                     Y1 = (points[i].Y + y) * zoom,
@@ -86,6 +96,25 @@ namespace GCodePlotter.Plotter
         }
 
 
+
+        private Brush GetBrush(PlotPath path)
+        {
+            if (!this.UsePathColors || string.IsNullOrEmpty(path.ColorHex)) return this.paintBrush;
+            if (!this.pathBrushes.TryGetValue(path.ColorHex, out var brush))
+            {
+                try
+                {
+                    brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(path.ColorHex));
+                    brush.Freeze();
+                }
+                catch (FormatException)
+                {
+                    brush = this.paintBrush;
+                }
+                this.pathBrushes.Add(path.ColorHex, brush);
+            }
+            return brush;
+        }
 
         public void CancelPlot() { }
 

@@ -29,6 +29,15 @@ namespace GCodePlotter.Plotting
         /// </summary>
         public PlotJobCompiled Compile(PlotJob plotJob)
         {
+            if (plotJob.Source == PlotSource.Svg)
+            {
+                return new PlotJobCompiled
+                {
+                    Origin = plotJob.Origin,
+                    Paths = plotJob.SvgDrawing?.CreatePlotPaths(plotJob.LineWidthMillimeters, plotJob.AreaHeightMillimeters, plotJob.SvgColors, plotJob.SvgRotationDegrees).ToArray() ?? new PlotPath[0],
+                };
+            }
+
             this.pathCreator.FontSizeMillimeter = plotJob.FontSizeMillimeters;
             this.pathCreator.FontName = plotJob.FontName;
 

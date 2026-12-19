@@ -89,8 +89,9 @@ namespace GCodePlotter
 
             var zoom = this.ZoomFactor;
 
-            var width = this.DrawingArea.Width = Math.Max(10, this.WidthMillimeter * zoom - this.drawingAreaMargin * 2);
-            var height = this.DrawingArea.Height = Math.Max(10, this.HeightMillimeter * zoom - this.drawingAreaMargin * 2);
+            // the zoom factor already keeps the margin free, so the paper has exactly the zoomed millimeter size
+            var width = this.DrawingArea.Width = Math.Max(10, this.WidthMillimeter * zoom);
+            var height = this.DrawingArea.Height = Math.Max(10, this.HeightMillimeter * zoom);
             this.RasterCanvas.Children.Clear();
 
             var brush = Brushes.Beige;
