@@ -55,6 +55,7 @@ namespace GCodeFontPainter
             this.Loaded -= MainWindow_Loaded;
             this.SizeChanged += SizesChanged;
             this.Closing += MainWindow_Closing;
+            this.RefreshComPorts();
 
             this.plotterScreenLivePlot = new ScreenPlotter(this.MyPreviewRenderer.LiveCanvas, Brushes.Red, strokeThickness: 2, "Live plotter");
             this.plotterScreenPreview = new ScreenPlotter(this.MyPreviewRenderer.PreviewCanvas, Brushes.Gray, strokeThickness: 1, "Preview plotter") { UsePathColors = true };
@@ -262,10 +263,10 @@ namespace GCodeFontPainter
             if (this.plotterRealHardware == null)
             {
                 // set up plotter hardware
-                var comportName = this.ComPortInput.Text;
+                var comportName = this.ComPortInput.SelectedItem as string;
                 if (string.IsNullOrWhiteSpace(comportName))
                 {
-                    MessageBox.Show("No COM port name entered!");
+                    MessageBox.Show("No COM port selected!");
                     this.ButtonConnect.IsEnabled = true;
                     return;
                 }
@@ -281,9 +282,21 @@ namespace GCodeFontPainter
                 this.plotterRealHardware = hardware;
                 this.ManualMover.Plotter = hardware;
                 this.ComPortInput.IsEnabled = false; // can't change com port after init
+                this.ButtonRefreshPorts.IsEnabled = false;
                 this.PositionBox.IsEnabled = true;
                 this.ButtonPlot.IsEnabled = true;
             }
+        }
+
+        private void ButtonRefreshPorts_Click(object sender, RoutedEventArgs e) => this.RefreshComPorts();
+
+        private void RefreshComPorts()
+        {
+            var selected = this.ComPortInput.SelectedItem as string;
+            var ports = ComPortFinder.GetUsablePortNames();
+            this.ComPortInput.ItemsSource = ports;
+            this.ComPortInput.SelectedItem = ports.Contains(selected) ? selected : ports.LastOrDefault();
+            this.AppendConnectionLog(ports.Length == 0 ? "No usable COM ports found." : $"COM ports found: {string.Join(", ", ports)}");
         }
 
         private void AppendConnectionLog(string message)

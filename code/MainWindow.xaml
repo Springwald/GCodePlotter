@@ -25,7 +25,10 @@
                         </GroupBox.Header>
                         <StackPanel>
                             <Label>Plotter COM port:</Label>
-                            <TextBox Name="ComPortInput" Text="COM6"/>
+                            <DockPanel>
+                                <Button Content="&#x27F3;" Name="ButtonRefreshPorts" DockPanel.Dock="Right" Width="25" Margin="5,0,0,0" ToolTip="refresh COM ports" Click="ButtonRefreshPorts_Click"/>
+                                <ComboBox Name="ComPortInput"/>
+                            </DockPanel>
                             <Button Content="connect" Name="ButtonConnect"  Margin="5" Click="ButtonConnect_Click"/>
                             <TextBox Name="ConnectionLog" Height="100" IsReadOnly="True" FontFamily="Consolas" FontSize="10" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Margin="5"/>
 
