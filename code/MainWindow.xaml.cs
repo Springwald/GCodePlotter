@@ -269,7 +269,8 @@ namespace GCodeFontPainter
                     this.ButtonConnect.IsEnabled = true;
                     return;
                 }
-                var hardware = new SovolS01Plotter(comportName);
+                var hardware = new SovolS01Plotter(comportName) { Log = this.AppendConnectionLog };
+                this.AppendConnectionLog($"Connecting to '{comportName}'...");
                 var result = await hardware.GetReady();
                 if (result.Success == false)
                 {
@@ -283,6 +284,17 @@ namespace GCodeFontPainter
                 this.PositionBox.IsEnabled = true;
                 this.ButtonPlot.IsEnabled = true;
             }
+        }
+
+        private void AppendConnectionLog(string message)
+        {
+            this.Dispatcher.BeginInvoke(() =>
+            {
+                var lines = this.ConnectionLog.LineCount;
+                if (lines > 500) this.ConnectionLog.Text = this.ConnectionLog.Text.Substring(this.ConnectionLog.GetCharacterIndexFromLineIndex(lines - 400));
+                this.ConnectionLog.AppendText($"{DateTime.Now:HH:mm:ss} {message}{Environment.NewLine}");
+                this.ConnectionLog.ScrollToEnd();
+            });
         }
 
         /// <summary>

@@ -27,6 +27,7 @@
                             <Label>Plotter COM port:</Label>
                             <TextBox Name="ComPortInput" Text="COM6"/>
                             <Button Content="connect" Name="ButtonConnect"  Margin="5" Click="ButtonConnect_Click"/>
+                            <TextBox Name="ConnectionLog" Height="100" IsReadOnly="True" FontFamily="Consolas" FontSize="10" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Margin="5"/>
 
                             <Label>Start position in mm:</Label>
                             <Grid>

@@ -25,6 +25,11 @@ namespace GCodePlotter.Plotting
 
         public string Name => $"SovolS01 on com port '{this.comPortName}'";
 
+        /// <summary>
+        /// Receives debug / status messages about the connection
+        /// </summary>
+        public Action<string> Log { get; set; }
+
         public SovolS01Plotter(string comPortName)
         {
             this.comPortName = comPortName;
@@ -34,7 +39,7 @@ namespace GCodePlotter.Plotting
         {
             if (this.plotterHardware == null)
             {
-                var hardware = new SovolS01Hardware();
+                var hardware = new SovolS01Hardware { Log = msg => this.Log?.Invoke(msg) };
                 try
                 {
                     await hardware.Init(this.comPortName, autoHome: false);
