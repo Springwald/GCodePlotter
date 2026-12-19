@@ -49,6 +49,10 @@
                             <Button Content="Simulate" Name="ButtonSimulate"  Margin="5"  Click="ButtonSimulate_Click"/>
                             <Button Content="Plot"  Name="ButtonPlot" Margin="5" Click="ButtonPlot_Click" IsEnabled="False"  Background="#FFCBFCCD"/>
                             <Button Content="Cancel" Name="ButtonCancel" Margin="5"  Background="#FFFCBABA" IsEnabled="False" Click="ButtonCancel_Click"/>
+                            <StackPanel Name="PlotProgressPanel" Margin="5" Visibility="Collapsed">
+                                <ProgressBar Name="PlotProgressBar" Height="16" Minimum="0" Maximum="100"/>
+                                <TextBlock Name="PlotProgressText" Margin="0,2,0,0"/>
+                            </StackPanel>
                         </StackPanel>
                     </GroupBox>
                     <GroupBox Grid.Column="1" IsEnabled="False" Name="PositionBox" >

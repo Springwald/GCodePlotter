@@ -31,5 +31,10 @@ namespace GCodePlotter.Plotter
         /// plots the given path
         /// </summary>
         Task<PlotResult> PlotPath(double x, double y, PlotPath path);
+
+        /// <summary>
+        /// called after the last path of a job (e.g. to lift the pen)
+        /// </summary>
+        Task FinishJob() => Task.CompletedTask;
     }
 }

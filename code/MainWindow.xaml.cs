@@ -381,12 +381,25 @@ namespace GCodeFontPainter
         /// </summary>
         private async Task RunJob(IPlotter[] plotters, PlotJob plotJob)
         {
+            var showProgress = !plotters.Contains(this.plotterScreenPreview);
             this.SetRunStatus(true);
             var complier = new PlotJobCompiler();
             var plotJobCompliled = complier.Compile(plotJob);
             this.actualRobRunner = new PlotJobRunner();
+            if (showProgress)
+            {
+                this.PlotProgressPanel.Visibility = Visibility.Visible;
+                this.actualRobRunner.Progress = (progress, remaining) =>
+                {
+                    this.PlotProgressBar.Value = progress * 100;
+                    this.PlotProgressText.Text = remaining.HasValue
+                        ? $"{progress:P0} - remaining approx. {(int)remaining.Value.TotalHours}:{remaining.Value.Minutes:00}:{remaining.Value.Seconds:00}"
+                        : $"{progress:P0} - estimating remaining time...";
+                };
+            }
             var plotResult = await this.actualRobRunner.Run(plotJobCompliled, plotters);
             this.actualRobRunner = null;
+            if (showProgress) this.PlotProgressText.Text = plotResult.Success ? "100% - finished" : $"{this.PlotProgressBar.Value / 100:P0} - stopped";
             if (!plotResult.Success)
             {
                 MessageBox.Show($"Plot not successful! {plotResult.ErrorMessage}");

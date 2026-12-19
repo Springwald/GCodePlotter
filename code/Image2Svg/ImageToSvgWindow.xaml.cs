@@ -75,11 +75,10 @@ namespace GCodePlotter.Image2Svg
 
         private void ButtonReset_Click(object sender, RoutedEventArgs e)
         {
-            this.StyleCombo.SelectedIndex = (int)DrawStyle.Sketch;
             this.WidthSlider.Value = 150;
             this.LightnessSlider.Value = 0;
             this.ContrastSlider.Value = 0.4;
-            this.DetailSlider.Value = 0.5;
+            this.DetailSlider.Value = 0.75;
             this.ShadingSlider.Value = 0.4;
             this.PenWidthSlider.Value = 0.3;
             this.InvertCheck.IsChecked = false;

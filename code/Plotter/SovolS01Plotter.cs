@@ -18,6 +18,8 @@ namespace GCodePlotter.Plotting
 {
     public class SovolS01Plotter : IPlotter, IManualMovable
     {
+        private const double JoinDistanceMillimeters = 0.03;
+
         private string comPortName;
         private double actualX = double.MaxValue;
         private double actualY = double.MaxValue;
@@ -74,16 +76,15 @@ namespace GCodePlotter.Plotting
 
                 if (i == 0)
                 {
-                    if (actualX.Equals(plotX) && actualY.Equals(plotY))
+                    var dx = actualX - plotX;
+                    var dy = actualY - plotY;
+                    if (!this.plotterHardware.PenIsUp && dx * dx + dy * dy < JoinDistanceMillimeters * JoinDistanceMillimeters)
                     {
-                        await this.plotterHardware.PenDown();
-                        await this.plotterHardware.PaintSpeed();
+                        // the path starts where the last one ended: continue the stroke without lifting the pen
+                        continue;
                     }
-                    else
-                    {
-                        await this.plotterHardware.PenUp();
-                        await this.plotterHardware.TravelSpeed();
-                    }
+                    if (!this.plotterHardware.PenIsUp) await this.plotterHardware.PenUp();
+                    await this.plotterHardware.TravelSpeed();
                 }
                 if (!await this.plotterHardware.MoveTo(plotX, plotY)) 
                 {
@@ -109,12 +110,20 @@ namespace GCodePlotter.Plotting
                 }
                 this.actualX = plotX;
                 this.actualY = plotY;
-                if (this.plotterHardware.PenIsUp) await this.plotterHardware.PenDown();
+                if (this.plotterHardware.PenIsUp)
+                {
+                    await this.plotterHardware.PenDown();
+                    await this.plotterHardware.PaintSpeed();
+                }
             }
 
-            if (!this.plotterHardware.PenIsUp) await this.plotterHardware.PenUp();
-
+            // the pen stays down: the next path may start at the end of this one. FinishJob lifts the pen.
             return new PlotResult { Success = true };
+        }
+
+        public async Task FinishJob()
+        {
+            if (this.plotterHardware != null && !this.plotterHardware.PenIsUp) await this.plotterHardware.PenUp();
         }
 
         public async void Dispose()

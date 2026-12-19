@@ -142,6 +142,11 @@ namespace GCodePlotter.Image2Svg
     /// </summary>
     public static class ImageToSvgConverter
     {
+        /// <summary>
+        /// paths ending/starting closer than this are joined to one line
+        /// </summary>
+        private const double JoinDistanceMm = 0.05;
+
         public static ConversionResult Convert(GrayImage image, ImageToSvgSettings settings, CancellationToken cancellationToken)
         {
             var width = settings.WidthMm;
@@ -166,6 +171,11 @@ namespace GCodePlotter.Image2Svg
                     ArtisticStyles.Draw(result, settings, Dark, cancellationToken);
                     break;
             }
+
+            // reduce pen lifts: order the paths by proximity and join those meeting at (nearly) the same point
+            var joined = ArtisticStyles.JoinPaths(ArtisticStyles.SortPaths(result.Paths, cancellationToken), JoinDistanceMm);
+            result.Paths.Clear();
+            result.Paths.AddRange(joined);
 
             double length = 0;
             foreach (var path in result.Paths)

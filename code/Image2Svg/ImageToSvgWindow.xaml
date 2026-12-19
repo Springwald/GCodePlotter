@@ -48,7 +48,7 @@
 				<DockPanel>
 					<TextBlock DockPanel.Dock="Left" Text="rough" Width="40" Foreground="Gray"/>
 					<TextBlock DockPanel.Dock="Right" Text="fine" Width="40" TextAlignment="Right" Foreground="Gray"/>
-					<Slider Name="DetailSlider" Minimum="0" Maximum="1" Value="0.5" SmallChange="0.01" LargeChange="0.05" ValueChanged="Setting_Changed"/>
+					<Slider Name="DetailSlider" Minimum="0" Maximum="1" Value="0.75" SmallChange="0.01" LargeChange="0.05" ValueChanged="Setting_Changed"/>
 				</DockPanel>
 
 				<TextBlock Margin="0,12,0,0" Text="Shading" ToolTip="How much dark areas are filled (also affects plot time)"/>

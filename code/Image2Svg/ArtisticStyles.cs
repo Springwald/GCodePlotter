@@ -39,7 +39,7 @@ namespace GCodePlotter.Image2Svg
 
             if (s.FillDarkAreas) paths.AddRange(HatchFill(grid, s, ct));
 
-            result.Paths.AddRange(SortPaths(paths, ct));
+            result.Paths.AddRange(paths);
         }
 
         #region hatch fill
@@ -465,9 +465,31 @@ namespace GCodePlotter.Image2Svg
         }
 
         /// <summary>
+        /// Joins (already sorted) paths to one continuous line if one ends near the start of the next one
+        /// </summary>
+        internal static List<Point[]> JoinPaths(List<Point[]> paths, double maxDistance)
+        {
+            var result = new List<Point[]>(paths.Count);
+            List<Point> current = null;
+            var max2 = maxDistance * maxDistance;
+            foreach (var path in paths)
+            {
+                if (current != null && (path[0] - current[^1]).LengthSquared <= max2)
+                {
+                    current.AddRange(path.Skip(1));
+                    continue;
+                }
+                if (current != null) result.Add(current.ToArray());
+                current = new List<Point>(path);
+            }
+            if (current != null) result.Add(current.ToArray());
+            return result;
+        }
+
+        /// <summary>
         /// Greedy nearest neighbour ordering to reduce pen up travel
         /// </summary>
-        private static List<Point[]> SortPaths(List<Point[]> paths, CancellationToken ct)
+        internal static List<Point[]> SortPaths(List<Point[]> paths, CancellationToken ct)
         {
             var result = new List<Point[]>(paths.Count);
             var remaining = new List<Point[]>(paths);
