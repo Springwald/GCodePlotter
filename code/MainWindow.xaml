@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:GCodeFontPainter"
         xmlns:GCodePlotter="clr-namespace:GCodePlotter" x:Class="GCodeFontPainter.MainWindow"
         mc:Ignorable="d"
-        Title="GCode Plotter" Width="1200" Height="900">
+        Title="GCode Plotter" Width="1400" Height="900">
     <Grid >
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="40*"></ColumnDefinition>
@@ -56,24 +56,24 @@
                         </StackPanel>
                     </GroupBox>
                     <StackPanel Grid.Column="0">
-                    <GroupBox>
-                        <GroupBox.Header>
-                            <Label FontSize="18" FontWeight="Bold">Project</Label>
-                        </GroupBox.Header>
-                        <StackPanel>
-                            <Button Content="Load project..." Name="ButtonLoadProject" Margin="5" Click="ButtonLoadProject_Click"/>
-                            <Button Content="Save project..." Name="ButtonSaveProject" Margin="5" Click="ButtonSaveProject_Click"/>
-                        </StackPanel>
-                    </GroupBox>
-                    <GroupBox IsEnabled="False" Name="PositionBox" >
-                        <GroupBox.Header>
-                            <Label FontSize="18" FontWeight="Bold">Position</Label>
-                        </GroupBox.Header>
-                        <StackPanel>
-                            <Button Grid.Row="0" Grid.Column="2" Content="Use as start pos" Name="ButtonUseAsStartPos"  Margin="5" Click="ButtonUseAsStartPos_Click"/>
-                            <Controls:ManualMove x:Name="ManualMover"/>
-                        </StackPanel>
-                    </GroupBox>
+                        <GroupBox>
+                            <GroupBox.Header>
+                                <Label FontSize="18" FontWeight="Bold">Project</Label>
+                            </GroupBox.Header>
+                            <StackPanel>
+                                <Button Content="Load project..." Name="ButtonLoadProject" Margin="5" Click="ButtonLoadProject_Click"/>
+                                <Button Content="Save project..." Name="ButtonSaveProject" Margin="5" Click="ButtonSaveProject_Click"/>
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox IsEnabled="False" Name="PositionBox" >
+                            <GroupBox.Header>
+                                <Label FontSize="18" FontWeight="Bold">Position</Label>
+                            </GroupBox.Header>
+                            <StackPanel>
+                                <Button Grid.Row="0" Grid.Column="2" Content="Use as start pos" Name="ButtonUseAsStartPos"  Margin="5" Click="ButtonUseAsStartPos_Click"/>
+                                <Controls:ManualMove x:Name="ManualMover"/>
+                            </StackPanel>
+                        </GroupBox>
                     </StackPanel>
                 </Grid>
                 <Grid>
@@ -86,12 +86,7 @@
                             <Label FontSize="18" FontWeight="Bold">Drawing area</Label>
                         </GroupBox.Header>
                         <StackPanel>
-                            <Label>Width in millimeter:</Label>
-                            <TextBox Name="WidthInput" Text="140" PreviewTextInput="NumberValidationTextBox" TextChanged="SizesChanged"/>
-                            <Label>Height in millimeter:</Label>
-                            <TextBox Name="HeightInput" Text="210" PreviewTextInput="NumberValidationTextBox" TextChanged="SizesChanged"/>
-                            <Label>Raster in millimeter:</Label>
-                            <TextBox Name="RasterSizeInput" Text="5" PreviewTextInput="NumberValidationTextBox" TextChanged="SizesChanged"/>
+                            <Grid>                                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>                                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>                                 <Label Grid.Row="0" Grid.Column="0">Width mm:</Label>                                 <TextBox Grid.Row="1" Grid.Column="0" Margin="0,0,3,0" Name="WidthInput" Text="140" PreviewTextInput="NumberValidationTextBox" TextChanged="SizesChanged"/>                                 <Label Grid.Row="0" Grid.Column="1">Height mm:</Label>                                 <TextBox Grid.Row="1" Grid.Column="1" Margin="3,0" Name="HeightInput" Text="210" PreviewTextInput="NumberValidationTextBox" TextChanged="SizesChanged"/>                                 <Label Grid.Row="0" Grid.Column="2">Raster mm:</Label>                                 <TextBox Grid.Row="1" Grid.Column="2" Margin="3,0,0,0" Name="RasterSizeInput" Text="5" PreviewTextInput="NumberValidationTextBox" TextChanged="SizesChanged"/>                             </Grid>
                             <StackPanel Name="WrapTextOptions">
                                 <Label>Wrap text:</Label>
                                 <CheckBox Content="wrap text at end of line" Name="WrapTextInput" IsChecked="True" Unchecked="WrapTextInput_Checked" Checked="WrapTextInput_Checked" />
@@ -105,16 +100,7 @@
                             <Label FontSize="18" FontWeight="Bold">Font</Label>
                         </GroupBox.Header>
                         <StackPanel>
-                            <Label>Font size:</Label>
-                            <TextBox Name="FontSizeInput" Text="8" PreviewTextInput="NumberValidationTextBox" TextChanged="ValuesChanged"/>
-                            <Label>Font name:</Label>
-                            <Controls:FontSelector x:Name="MyFontSelector" FontChanged="MyFontSelector_FontChanged"   />
-                            <Label>Alignment:</Label>
-                            <ComboBox Name="TextAlignInput" SelectedIndex="0" SelectionChanged="ValuesChanged">
-                                <ComboBoxItem Content="left"/>
-                                <ComboBoxItem Content="center"/>
-                                <ComboBoxItem Content="right"/>
-                            </ComboBox>
+                            <Label>Font name:</Label>                             <Controls:FontSelector x:Name="MyFontSelector" FontChanged="MyFontSelector_FontChanged"   />                             <Grid>                                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>                                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>                                 <Label Grid.Row="0" Grid.Column="0">Font size mm:</Label>                                 <TextBox Grid.Row="1" Grid.Column="0" Margin="0,0,3,0" VerticalContentAlignment="Center" Name="FontSizeInput" Text="8" PreviewTextInput="NumberValidationTextBox" TextChanged="ValuesChanged"/>                                 <Label Grid.Row="0" Grid.Column="1">Alignment:</Label>                                 <ComboBox Grid.Row="1" Grid.Column="1" Margin="3,0,0,0" Name="TextAlignInput" SelectedIndex="0" SelectionChanged="ValuesChanged">                                     <ComboBoxItem Content="left"/>                                     <ComboBoxItem Content="center"/>                                     <ComboBoxItem Content="right"/>                                 </ComboBox>                             </Grid>
                         </StackPanel>
                     </GroupBox>
                 </Grid>
@@ -128,43 +114,43 @@
                             <RadioButton Name="SourceSvgRadio" GroupName="PlotSource" Content="SVG file" Checked="Source_Checked"/>
                         </StackPanel>
                         <StackPanel Name="SvgOptions" Visibility="Collapsed">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition></ColumnDefinition>
-                                <ColumnDefinition></ColumnDefinition>
-                                <ColumnDefinition></ColumnDefinition>
-                            </Grid.ColumnDefinitions>
-                            <Button Grid.Column="0" Content="Load SVG file..." Name="ButtonLoadSvg" Margin="5" Click="ButtonLoadSvg_Click"/>
-                            <Button Grid.Column="1" Content="All colors" Name="ButtonSvgAllColors" Margin="5" IsEnabled="False" Click="ButtonSvgAllColors_Click"/>
-                            <Button Grid.Column="2" Content="No colors" Name="ButtonSvgNoColors" Margin="5" IsEnabled="False" Click="ButtonSvgNoColors_Click"/>
-                        </Grid>
-                        <Button Content="Convert image to SVG..." Name="ButtonImageToSvg" Margin="5" Click="ButtonImageToSvg_Click"/>
-                        <TextBlock Name="SvgFileNameText" Margin="5" TextTrimming="CharacterEllipsis" Text="no SVG file loaded"/>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"></ColumnDefinition>
-                                <ColumnDefinition></ColumnDefinition>
-                                <ColumnDefinition Width="Auto"></ColumnDefinition>
-                                <ColumnDefinition></ColumnDefinition>
-                            </Grid.ColumnDefinitions>
-                            <Label Grid.Column="0" VerticalAlignment="Center">Rotation:</Label>
-                            <Button Grid.Column="1" Content="⟲ 90°" Name="ButtonSvgRotateLeft" Margin="5" IsEnabled="False" ToolTip="Rotate counterclockwise" Click="ButtonSvgRotateLeft_Click"/>
-                            <TextBlock Grid.Column="2" Name="SvgRotationText" Text="0°" MinWidth="30" TextAlignment="Center" VerticalAlignment="Center"/>
-                            <Button Grid.Column="3" Content="⟳ 90°" Name="ButtonSvgRotateRight" Margin="5" IsEnabled="False" ToolTip="Rotate clockwise" Click="ButtonSvgRotateRight_Click"/>
-                        </Grid>
-                        <Label Name="SvgColorsLabel" Visibility="Collapsed">Colors to plot (fitted to the drawing area):</Label>
-                        <ItemsControl Name="SvgColorList" Margin="5,0,5,5">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <CheckBox IsChecked="{Binding IsSelected}" Click="SvgColorCheckBox_Click" Margin="0,2" VerticalContentAlignment="Center">
-                                        <StackPanel Orientation="Horizontal">
-                                            <Rectangle Width="24" Height="14" Fill="{Binding Brush}" Stroke="Gray" StrokeThickness="1" Margin="0,0,6,0"/>
-                                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
-                                        </StackPanel>
-                                    </CheckBox>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition></ColumnDefinition>
+                                    <ColumnDefinition></ColumnDefinition>
+                                    <ColumnDefinition></ColumnDefinition>
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0" Content="Load SVG file..." Name="ButtonLoadSvg" Margin="5" Click="ButtonLoadSvg_Click"/>
+                                <Button Grid.Column="1" Content="All colors" Name="ButtonSvgAllColors" Margin="5" IsEnabled="False" Click="ButtonSvgAllColors_Click"/>
+                                <Button Grid.Column="2" Content="No colors" Name="ButtonSvgNoColors" Margin="5" IsEnabled="False" Click="ButtonSvgNoColors_Click"/>
+                            </Grid>
+                            <Button Content="Convert image to SVG..." Name="ButtonImageToSvg" Margin="5" Click="ButtonImageToSvg_Click"/>
+                            <TextBlock Name="SvgFileNameText" Margin="5" TextTrimming="CharacterEllipsis" Text="no SVG file loaded"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"></ColumnDefinition>
+                                    <ColumnDefinition></ColumnDefinition>
+                                    <ColumnDefinition Width="Auto"></ColumnDefinition>
+                                    <ColumnDefinition></ColumnDefinition>
+                                </Grid.ColumnDefinitions>
+                                <Label Grid.Column="0" VerticalAlignment="Center">Rotation:</Label>
+                                <Button Grid.Column="1" Content="⟲ 90°" Name="ButtonSvgRotateLeft" Margin="5" IsEnabled="False" ToolTip="Rotate counterclockwise" Click="ButtonSvgRotateLeft_Click"/>
+                                <TextBlock Grid.Column="2" Name="SvgRotationText" Text="0°" MinWidth="30" TextAlignment="Center" VerticalAlignment="Center"/>
+                                <Button Grid.Column="3" Content="⟳ 90°" Name="ButtonSvgRotateRight" Margin="5" IsEnabled="False" ToolTip="Rotate clockwise" Click="ButtonSvgRotateRight_Click"/>
+                            </Grid>
+                            <Label Name="SvgColorsLabel" Visibility="Collapsed">Colors to plot (fitted to the drawing area):</Label>
+                            <ItemsControl Name="SvgColorList" Margin="5,0,5,5">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsSelected}" Click="SvgColorCheckBox_Click" Margin="0,2" VerticalContentAlignment="Center">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Rectangle Width="24" Height="14" Fill="{Binding Brush}" Stroke="Gray" StrokeThickness="1" Margin="0,0,6,0"/>
+                                                <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </CheckBox>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </StackPanel>
                 </GroupBox>
@@ -187,8 +173,12 @@ Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod 
             </StackPanel>
         </ScrollViewer>
         <Grid Grid.Column="1" >
-            <GCodePlotter:PreviewRenderer x:Name="MyPreviewRenderer"   />
-            <CheckBox Content="fast preview (lossy but fast)" Margin="3" Name="FastPreviewCheckbox" Checked="FastPreviewCheckbox_Checked" Unchecked="FastPreviewCheckbox_Checked" />
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="21*"/>
+                <ColumnDefinition Width="59*"/>
+            </Grid.ColumnDefinitions>
+            <GCodePlotter:PreviewRenderer x:Name="MyPreviewRenderer" Grid.ColumnSpan="2"   />
+            <CheckBox Content="fast preview (lossy but fast)" Margin="3,3,3,3" Name="FastPreviewCheckbox" Checked="FastPreviewCheckbox_Checked" Unchecked="FastPreviewCheckbox_Checked" Grid.ColumnSpan="2" />
         </Grid>
     </Grid>
 </Window>
