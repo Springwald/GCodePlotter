@@ -19,7 +19,7 @@
                         <ColumnDefinition></ColumnDefinition>
                         <ColumnDefinition></ColumnDefinition>
                     </Grid.ColumnDefinitions>
-                    <GroupBox Grid.Column="0">
+                    <GroupBox Grid.Column="1">
                         <GroupBox.Header>
                             <Label FontSize="18" FontWeight="Bold">Plotter</Label>
                         </GroupBox.Header>
@@ -46,8 +46,6 @@
                                 <TextBox Grid.Row="0" Grid.Column="3" Name="StartPosYInput" Text="250" PreviewTextInput="NumberValidationTextBox" VerticalAlignment="Center"/>
                             </Grid>
 
-                            <Button Content="Load project..." Name="ButtonLoadProject" Margin="5" Click="ButtonLoadProject_Click"/>
-                            <Button Content="Save project..." Name="ButtonSaveProject" Margin="5" Click="ButtonSaveProject_Click"/>
                             <Button Content="Simulate" Name="ButtonSimulate"  Margin="5"  Click="ButtonSimulate_Click"/>
                             <Button Content="Plot"  Name="ButtonPlot" Margin="5" Click="ButtonPlot_Click" IsEnabled="False"  Background="#FFCBFCCD"/>
                             <Button Content="Cancel" Name="ButtonCancel" Margin="5"  Background="#FFFCBABA" IsEnabled="False" Click="ButtonCancel_Click"/>
@@ -57,7 +55,17 @@
                             </StackPanel>
                         </StackPanel>
                     </GroupBox>
-                    <GroupBox Grid.Column="1" IsEnabled="False" Name="PositionBox" >
+                    <StackPanel Grid.Column="0">
+                    <GroupBox>
+                        <GroupBox.Header>
+                            <Label FontSize="18" FontWeight="Bold">Project</Label>
+                        </GroupBox.Header>
+                        <StackPanel>
+                            <Button Content="Load project..." Name="ButtonLoadProject" Margin="5" Click="ButtonLoadProject_Click"/>
+                            <Button Content="Save project..." Name="ButtonSaveProject" Margin="5" Click="ButtonSaveProject_Click"/>
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox IsEnabled="False" Name="PositionBox" >
                         <GroupBox.Header>
                             <Label FontSize="18" FontWeight="Bold">Position</Label>
                         </GroupBox.Header>
@@ -66,6 +74,7 @@
                             <Controls:ManualMove x:Name="ManualMover"/>
                         </StackPanel>
                     </GroupBox>
+                    </StackPanel>
                 </Grid>
                 <Grid>
                     <Grid.ColumnDefinitions>
