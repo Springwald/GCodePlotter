@@ -46,6 +46,8 @@
                                 <TextBox Grid.Row="0" Grid.Column="3" Name="StartPosYInput" Text="250" PreviewTextInput="NumberValidationTextBox" VerticalAlignment="Center"/>
                             </Grid>
 
+                            <Button Content="Load project..." Name="ButtonLoadProject" Margin="5" Click="ButtonLoadProject_Click"/>
+                            <Button Content="Save project..." Name="ButtonSaveProject" Margin="5" Click="ButtonSaveProject_Click"/>
                             <Button Content="Simulate" Name="ButtonSimulate"  Margin="5"  Click="ButtonSimulate_Click"/>
                             <Button Content="Plot"  Name="ButtonPlot" Margin="5" Click="ButtonPlot_Click" IsEnabled="False"  Background="#FFCBFCCD"/>
                             <Button Content="Cancel" Name="ButtonCancel" Margin="5"  Background="#FFFCBABA" IsEnabled="False" Click="ButtonCancel_Click"/>
@@ -84,6 +86,7 @@
                             <StackPanel Name="WrapTextOptions">
                                 <Label>Wrap text:</Label>
                                 <CheckBox Content="wrap text at end of line" Name="WrapTextInput" IsChecked="True" Unchecked="WrapTextInput_Checked" Checked="WrapTextInput_Checked" />
+                                <CheckBox Content="remove empty lines" Name="RemoveEmptyLinesInput" IsChecked="True" Margin="0,5,0,0" Unchecked="RemoveEmptyLinesInput_Checked" Checked="RemoveEmptyLinesInput_Checked" />
                             </StackPanel>
                         </StackPanel>
                     </GroupBox>

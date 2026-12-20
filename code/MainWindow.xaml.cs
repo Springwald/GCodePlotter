@@ -38,6 +38,8 @@ namespace GCodeFontPainter
         private ScreenPlotter plotterScreenLivePlot;    // virtual live progress view plotter
         private PlotJobRunner actualRobRunner;          // the actual plot job runner
         private PlotJob plotJobFromControlValues;       // values for a plot job taken from the control inputs
+        private string svgFilePath;                     // path of the loaded SVG file
+        private string projectFilePath;                 // path of the last saved project file
         private readonly ObservableCollection<SvgColorItem> svgColorItems = new ObservableCollection<SvgColorItem>();
 
         private bool loaded = false;
@@ -148,7 +150,120 @@ namespace GCodeFontPainter
             }
         }
 
+        private async void RemoveEmptyLinesInput_Checked(object sender, RoutedEventArgs e)
+        {
+            if (this.plotJobFromControlValues == null) return;
+            this.plotJobFromControlValues.RemoveEmptyLines = this.RemoveEmptyLinesInput.IsChecked == true;
+            if (plotterScreenPreview != null && loaded)
+            {
+                await this.MyPreviewRenderer.ClearPreview();
+                await this.DrawPreview();
+            }
+        }
+
         #region SVG
+
+        private async void ButtonLoadProject_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new OpenFileDialog
+            {
+                Filter = $"Plot project (*{PlotProject.FileExtension})|*{PlotProject.FileExtension}|JSON files (*.json)|*.json|All files (*.*)|*.*",
+                Title = "Load project",
+            };
+            if (this.projectFilePath != null) dialog.InitialDirectory = Path.GetDirectoryName(this.projectFilePath);
+            if (dialog.ShowDialog(this) != true) return;
+
+            PlotProject project;
+            try
+            {
+                project = PlotProject.Load(dialog.FileName);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Unable to load project '{dialog.FileName}': {ex.Message}");
+                return;
+            }
+
+            this.projectFilePath = dialog.FileName;
+            var job = this.plotJobFromControlValues;
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+
+            this.loaded = false; // suppress intermediate redraws
+            try
+            {
+                this.WidthInput.Text = Math.Round(project.AreaWidthMillimeters).ToString(inv);
+                this.HeightInput.Text = Math.Round(project.AreaHeightMillimeters).ToString(inv);
+                if (project.RasterMillimeters > 0) this.RasterSizeInput.Text = Math.Round(project.RasterMillimeters).ToString(inv);
+                this.StartPosXInput.Text = Math.Round(project.StartPositionX).ToString(inv);
+                this.StartPosYInput.Text = Math.Round(project.StartPositionY).ToString(inv);
+                this.TextInput.Text = project.Text ?? string.Empty;
+                this.FontSizeInput.Text = Math.Round(project.FontSizeMillimeters).ToString(inv);
+                this.TextAlignInput.SelectedIndex = (int)project.TextAlignment;
+                this.WrapTextInput.IsChecked = project.LineWrap;
+                job.LineWrap = project.LineWrap;
+                this.RemoveEmptyLinesInput.IsChecked = project.RemoveEmptyLines;
+                job.RemoveEmptyLines = project.RemoveEmptyLines;
+                if (!string.IsNullOrEmpty(project.FontName) && !this.MyFontSelector.SelectFont(project.FontName))
+                    MessageBox.Show($"The font '{project.FontName}' is not installed.");
+            }
+            finally
+            {
+                this.loaded = true;
+            }
+
+            job.SvgRotationDegrees = SvgDrawing.NormalizeRotation(project.SvgRotationDegrees);
+            this.SvgRotationText.Text = $"{job.SvgRotationDegrees}°";
+
+            if (!string.IsNullOrEmpty(project.SvgFilePath))
+            {
+                if (File.Exists(project.SvgFilePath))
+                {
+                    await this.LoadSvgFile(project.SvgFilePath);
+                    if (project.SvgColors != null && project.SvgColors.Count > 0)
+                    {
+                        var colors = new HashSet<string>(project.SvgColors);
+                        foreach (var item in this.svgColorItems) item.IsSelected = colors.Contains(item.ColorHex);
+                        job.SvgColors = this.GetSelectedSvgColors();
+                    }
+                }
+                else MessageBox.Show($"The SVG file '{project.SvgFilePath}' was not found.");
+            }
+
+            if (project.Source == PlotSource.Svg && job.SvgDrawing != null) this.SourceSvgRadio.IsChecked = true;
+            else this.SourceTextRadio.IsChecked = true;
+            job.Source = this.SourceSvgRadio.IsChecked == true ? PlotSource.Svg : PlotSource.Text;
+
+            await this.RecalculateSizes();
+            await this.RecalculateJobValues();
+        }
+
+        private void ButtonSaveProject_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new SaveFileDialog
+            {
+                Filter = $"Plot project (*{PlotProject.FileExtension})|*{PlotProject.FileExtension}|JSON files (*.json)|*.json|All files (*.*)|*.*",
+                Title = "Save project",
+                FileName = this.projectFilePath != null ? Path.GetFileName(this.projectFilePath) : "project" + PlotProject.FileExtension,
+            };
+            if (this.projectFilePath != null) dialog.InitialDirectory = Path.GetDirectoryName(this.projectFilePath);
+            if (dialog.ShowDialog(this) != true) return;
+
+            var project = PlotProject.FromPlotJob(this.plotJobFromControlValues);
+            project.SvgFilePath = this.svgFilePath;
+            if (double.TryParse(this.RasterSizeInput.Text, out double raster)) project.RasterMillimeters = raster;
+            if (double.TryParse(this.StartPosXInput.Text, out double startX)) project.StartPositionX = startX;
+            if (double.TryParse(this.StartPosYInput.Text, out double startY)) project.StartPositionY = startY;
+
+            try
+            {
+                project.Save(dialog.FileName);
+                this.projectFilePath = dialog.FileName;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Unable to save project '{dialog.FileName}': {ex.Message}");
+            }
+        }
 
         private void UpdateSourceVisibility()
         {
@@ -210,6 +325,7 @@ namespace GCodeFontPainter
             }
 
             this.plotJobFromControlValues.SvgDrawing = drawing;
+            this.svgFilePath = fileName;
             this.svgColorItems.Clear();
             foreach (var color in drawing.Colors) this.svgColorItems.Add(new SvgColorItem(color.ColorHex, color.ShapeCount));
             this.plotJobFromControlValues.SvgColors = this.GetSelectedSvgColors();

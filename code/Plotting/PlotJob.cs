@@ -77,6 +77,11 @@ namespace GCodePlotter.Plotting
         public bool LineWrap { get; set; } = true;
 
         /// <summary>
+        /// Remove empty lines from the text?
+        /// </summary>
+        public bool RemoveEmptyLines { get; set; } = true;
+
+        /// <summary>
         /// Horizontal alignment of the text lines within the line width
         /// </summary>
         public TextAlignment TextAlignment { get; set; } = TextAlignment.Left;

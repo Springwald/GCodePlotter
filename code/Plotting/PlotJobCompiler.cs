@@ -54,7 +54,7 @@ namespace GCodePlotter.Plotting
         /// </summary>
         private IEnumerable<PlotPath> CreatePaths(PlotJob plotJob)
         {
-            var lines = this.textWrapCalculator.CalculateLines(plotJob.Text, plotJob.LineWidthMillimeters, plotJob.LineWrap).ToArray();
+            var lines = this.textWrapCalculator.CalculateLines(plotJob.Text, plotJob.LineWidthMillimeters, plotJob.LineWrap, plotJob.RemoveEmptyLines).ToArray();
             var y = 0d;
             foreach (var line in lines)
             {

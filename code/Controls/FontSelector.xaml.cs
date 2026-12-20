@@ -35,6 +35,20 @@ namespace GCodePlotter.Controls
             }
         }
 
+        /// <summary>
+        /// Select the given font, if installed
+        /// </summary>
+        public bool SelectFont(string fontName)
+        {
+            for (int i = 0; i < this.FontNameInput.Items.Count; i++)
+                if (this.FontNameInput.Items[i].ToString() == fontName)
+                {
+                    this.FontNameInput.SelectedIndex = i;
+                    return true;
+                }
+            return false;
+        }
+
         public event EventHandler FontChanged;
 
         public FontSelector()

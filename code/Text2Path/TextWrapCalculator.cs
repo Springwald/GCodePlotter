@@ -24,13 +24,18 @@ namespace GCodePlotter.Text2Path
         /// <summary>
         /// convert text into lines
         /// </summary>
-        public IEnumerable<string> CalculateLines(string text, double lineWidthMillimeters, bool lineWrap)
+        public IEnumerable<string> CalculateLines(string text, double lineWidthMillimeters, bool lineWrap, bool removeEmptyLines = true)
         {
             if (string.IsNullOrWhiteSpace(text)) yield break;
-            var lines = text.Split(new char[] { '\r', '\n' }, System.StringSplitOptions.RemoveEmptyEntries);
+            var lines = text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
             var space = this.GetWidth("A A") - this.GetWidth("AA"); // workaround because " " alone is width 0
             foreach (var line in lines)
             {
+                if (line.Length == 0)
+                {
+                    if (!removeEmptyLines) yield return line;
+                    continue;
+                }
                 if (line == " ") yield return line; // force new line
                 if (lineWrap) // Wrap text at end of line
                 {
