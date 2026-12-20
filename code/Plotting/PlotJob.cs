@@ -19,6 +19,13 @@ namespace GCodePlotter.Plotting
         Svg
     }
 
+    public enum TextAlignment
+    {
+        Left,
+        Center,
+        Right
+    }
+
     /// <summary>
     /// A complete job to plot 
     /// </summary>
@@ -68,6 +75,11 @@ namespace GCodePlotter.Plotting
         /// Wrap text before reaching the line width?
         /// </summary>
         public bool LineWrap { get; set; } = true;
+
+        /// <summary>
+        /// Horizontal alignment of the text lines within the line width
+        /// </summary>
+        public TextAlignment TextAlignment { get; set; } = TextAlignment.Left;
 
         /// <summary>
         /// the font name e.g. "Arial".

@@ -8,6 +8,7 @@
 // Licensed under MIT License
 
 using GCodePlotter.Text2Path;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -58,7 +59,21 @@ namespace GCodePlotter.Plotting
             foreach (var line in lines)
             {
                 var result = pathCreator.CreatePathsFromText(line, y);
-                foreach (var path in result.Paths) yield return path;
+                var offsetX = plotJob.TextAlignment switch
+                {
+                    TextAlignment.Center => Math.Max(0, (plotJob.LineWidthMillimeters - result.Width) / 2),
+                    TextAlignment.Right => Math.Max(0, plotJob.LineWidthMillimeters - result.Width),
+                    _ => 0d,
+                };
+                foreach (var path in result.Paths)
+                {
+                    // the paths are cached by the path creator, so create shifted copies instead of modifying them
+                    yield return offsetX == 0 ? path : new PlotPath
+                    {
+                        ColorHex = path.ColorHex,
+                        Points = path.Points.Select(p => new PlotPoint { X = p.X + offsetX, Y = p.Y }).ToArray(),
+                    };
+                }
                 y += plotJob.FontSizeMillimeters * .9d;
             }
         }

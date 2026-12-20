@@ -112,6 +112,7 @@ namespace GCodeFontPainter
             if (!loaded) return;
             this.plotJobFromControlValues.Text = TextInput.Text;
             this.plotJobFromControlValues.FontName = this.MyFontSelector.FontName;
+            this.plotJobFromControlValues.TextAlignment = (GCodePlotter.Plotting.TextAlignment)Math.Max(0, this.TextAlignInput.SelectedIndex);
             if (int.TryParse(this.FontSizeInput.Text, out int fontSize)) this.plotJobFromControlValues.FontSizeMillimeters = Math.Min(200, Math.Max(2, fontSize));
             await this.MyPreviewRenderer.ClearLiveView();
             await this.DrawPreview();

@@ -97,6 +97,12 @@
                             <TextBox Name="FontSizeInput" Text="8" PreviewTextInput="NumberValidationTextBox" TextChanged="ValuesChanged"/>
                             <Label>Font name:</Label>
                             <Controls:FontSelector x:Name="MyFontSelector" FontChanged="MyFontSelector_FontChanged"   />
+                            <Label>Alignment:</Label>
+                            <ComboBox Name="TextAlignInput" SelectedIndex="0" SelectionChanged="ValuesChanged">
+                                <ComboBoxItem Content="left"/>
+                                <ComboBoxItem Content="center"/>
+                                <ComboBoxItem Content="right"/>
+                            </ComboBox>
                         </StackPanel>
                     </GroupBox>
                 </Grid>
